@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VSCodia</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/vs2015.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <!-- Activity Bar -->
+  <div id="activity-bar">
+    <div class="activity-item active" data-panel="explorer" title="Explorer (Ctrl+Shift+E)">
+      <i class="fas fa-copy"></i>
+    </div>
+    <div class="activity-item" data-panel="search" title="Buscar (Ctrl+Shift+F)">
+      <i class="fas fa-search"></i>
+    </div>
+        <div class="activity-item" data-panel="git" title="Git (Ctrl+Shift+G)">
+      <i class="fab fa-git-alt"></i>
+    </div>
+    <div class="activity-item" id="activity-live-server" data-action="live-server" title="Live Server">
+      <i class="fas fa-broadcast-tower"></i>
+    </div>
+    <div class="spacer"></div>
+    <div class="activity-item" data-action="toggle-sidebar" title="Minimizar Sidebar">
+      <i class="fas fa-columns"></i>
+    </div>
+    <div class="activity-item" data-action="settings" title="Configurações">
+      <i class="fas fa-cog"></i>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div id="sidebar">
+    <!-- Explorer Panel -->
+    <div id="explorer-panel" class="panel active">
+      <div class="panel-header">
+        <span>EXPLORER</span>
+        <div class="panel-actions">
+          <button title="Novo Arquivo" id="btn-new-file"><i class="fas fa-file-medical"></i></button>
+          <button title="Nova Pasta" id="btn-new-folder"><i class="fas fa-folder-plus"></i></button>
+          <button title="Atualizar" id="btn-refresh"><i class="fas fa-sync-alt"></i></button>
+          <button title="Abrir Pasta" id="btn-open-folder"><i class="fas fa-folder-open"></i></button>
+        </div>
+      </div>
+      <div class="panel-content">
+        <div id="workspace-path" title="Clique para abrir outra pasta"></div>
+        <div id="file-tree"></div>
+      </div>
+    </div>
+
+        <!-- Search Panel -->
+    <div id="search-panel" class="panel">
+      <div class="panel-header">
+        <span>BUSCAR</span>
+      </div>
+      <div class="panel-content">
+        <div class="search-box">
+          <input type="text" id="search-input" placeholder="Buscar nos arquivos...">
+          <button id="btn-search"><i class="fas fa-search"></i></button>
+        </div>
+        <div id="search-results"></div>
+      </div>
+    </div>
+
+    <!-- Git Panel -->
+    <div id="git-panel" class="panel">
+      <div class="panel-header">
+        <span><i class="fab fa-git-alt"></i> GIT</span>
+        <div class="panel-actions">
+          <button id="btn-git-refresh" title="Atualizar"><i class="fas fa-sync-alt"></i></button>
+        </div>
+      </div>
+      <div class="panel-content">
+        <!-- Commit Section -->
+        <div class="git-section">
+          <div class="git-section-header">
+            <span>✔ ALTERAÇÕES</span>
+            <span id="git-changes-count" class="git-badge">0</span>
+          </div>
+          <div class="git-commit-box">
+            <input type="text" id="git-commit-input" placeholder="Mensagem do commit (Ctrl+Enter)">
+            <div class="git-commit-actions">
+              <button id="btn-git-stage-all" title="Stage All"><i class="fas fa-plus"></i> Stage All</button>
+              <button id="btn-git-commit" class="primary" title="Commit"><i class="fas fa-check"></i> Commit</button>
+            </div>
+          </div>
+          <div id="git-changes" class="git-changes-list"></div>
+        </div>
+        
+        <!-- Branches Section -->
+        <div class="git-section">
+          <div class="git-section-header">
+            <span>⚡ BRANCHES</span>
+            <button id="btn-git-new-branch" class="git-btn-small" title="Nova Branch"><i class="fas fa-plus"></i></button>
+          </div>
+          <div id="git-branches" class="git-branches-list"></div>
+          <div class="git-remote-actions">
+            <button id="btn-git-push" title="Push"><i class="fas fa-arrow-up"></i> Push</button>
+            <button id="btn-git-pull" title="Pull"><i class="fas fa-arrow-down"></i> Pull</button>
+          </div>
+        </div>
+        
+        <!-- Log Section -->
+        <div class="git-section">
+          <div class="git-section-header">
+            <span>📊 GRAFO</span>
+          </div>
+          <div id="git-log" class="git-log-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar Resize -->
+    <div id="sidebar-resize"></div>
+  </div>
+
+  <!-- Main Content -->
+  <div id="main">
+    <!-- Tabs -->
+    <div id="tabs-bar">
+      <div id="tabs"></div>
+    </div>
+
+    <!-- Editor Container -->
+    <div id="editor-container">
+      <div id="welcome-screen">
+        <h1><i class="fas fa-code"></i> VSCodia</h1>
+        <p>Editor de código leve com Agente AI integrado</p>
+        <div class="shortcuts">
+          <div><kbd>Ctrl</kbd>+<kbd>S</kbd> Salvar</div>
+          <div><kbd>Ctrl</kbd>+<kbd>B</kbd> Toggle Sidebar</div>
+          <div><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>'</kbd> Terminal</div>
+          <div><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> Git</div>
+        </div>
+        <button class="open-folder-btn" id="btn-welcome-open">
+          <i class="fas fa-folder-open"></i> Abrir Pasta
+        </button>
+      </div>
+      <div id="monaco-editor"></div>
+    </div>
+
+    <!-- Terminal Resize Handle -->
+    <div id="terminal-resize"></div>
+
+        <!-- Terminal Alacritty-style -->
+    <div id="terminal-container">
+      <div id="terminal-header">
+        <div class="terminal-tabs">
+          <div class="terminal-tab active" data-tab="0">
+            <i class="fas fa-terminal"></i>
+            <span>PowerShell</span>
+            <button class="terminal-tab-close"><i class="fas fa-times"></i></button>
+          </div>
+          <button id="btn-new-terminal" class="terminal-new-tab" title="Novo Terminal">
+            <i class="fas fa-plus"></i>
+          </button>
+        </div>
+        <div class="terminal-actions">
+          <button title="Limpar" id="btn-clear-terminal"><i class="fas fa-eraser"></i></button>
+          <button title="Fechar" id="btn-close-terminal"><i class="fas fa-chevron-down"></i></button>
+        </div>
+      </div>
+      <div id="xterm-container"></div>
+    </div>
+  </div>
+
+  <!-- Chat Resize Handle -->
+  <div id="chat-resize"></div>
+
+  <!-- Chat Panel (Right Side) -->
+  <div id="chat-panel">
+    <div class="panel-header">
+      <span><i class="fas fa-robot"></i> AGENTE AI</span>
+      <div class="panel-actions">
+        <button title="Modo Agente (executa comandos)" id="btn-toggle-agent" class="active"><i class="fas fa-bolt"></i></button>
+        <button title="Limpar Chat" id="btn-clear-chat"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>
+    <div id="chat-messages"></div>
+    <div id="chat-input-area">
+      <div id="context-indicator"></div>
+      <div id="agent-mode">
+        <i class="fas fa-bolt"></i> Modo Agente: AI executa comandos no terminal
+      </div>
+      <div class="chat-input-row">
+        <textarea id="chat-input" placeholder="Pergunte algo... (Enter envia, Shift+Enter nova linha)"></textarea>
+        <button id="btn-send-chat"><i class="fas fa-paper-plane"></i></button>
+      </div>
+    </div>
+  </div>
+
+    <!-- Status Bar -->
+  <div id="status-bar">
+    <div class="status-left">
+      <span id="status-branch" title="Clique para trocar branch"><i class="fas fa-code-branch"></i> main</span>
+      <span id="status-agent"><i class="fas fa-bolt"></i> Agente</span>
+      <span id="status-server" title="Clique para Live Server"><i class="fas fa-broadcast-tower"></i></span>
+    </div>
+    <div class="status-right">
+      <span id="status-autosave" class="active" title="Autosave ativo"><i class="fas fa-save"></i> Auto</span>
+      <span id="status-language">Plaintext</span>
+      <span id="status-encoding">UTF-8</span>
+      <span id="status-line">Ln 1, Col 1</span>
+    </div>
+  </div>
+
+  <!-- Context Menu -->
+  <div id="context-menu" class="hidden">
+    <div class="menu-item" data-action="open"><i class="fas fa-file"></i> Abrir</div>
+    <div class="menu-item" data-action="rename"><i class="fas fa-pencil"></i> Renomear</div>
+    <div class="menu-item" data-action="delete"><i class="fas fa-trash"></i> Excluir</div>
+    <div class="menu-divider"></div>
+    <div class="menu-item" data-action="newFile"><i class="fas fa-file-medical"></i> Novo Arquivo</div>
+    <div class="menu-item" data-action="newFolder"><i class="fas fa-folder-plus"></i> Nova Pasta</div>
+    <div class="menu-divider"></div>
+    <div class="menu-item" data-action="copyPath"><i class="fas fa-copy"></i> Copiar Caminho</div>
+  </div>
+
+  <!-- Dialog -->
+  <div id="dialog-overlay" class="hidden">
+    <div id="dialog">
+      <div id="dialog-title"></div>
+      <input type="text" id="dialog-input">
+      <div id="dialog-buttons">
+        <button id="dialog-cancel">Cancelar</button>
+        <button id="dialog-confirm" class="primary">OK</button>
+      </div>
+    </div>
+  </div>
+
+    <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/loader.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.0/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xterm-addon-web-links@0.9.0/lib/xterm-addon-web-links.min.js"></script>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
